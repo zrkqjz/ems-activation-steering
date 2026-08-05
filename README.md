@@ -402,3 +402,14 @@ the corrected Mistrust or Abuse and Emotional Inhibition YSQ results,
 anonymized expert rankings, fixed prompts, generated responses, and extracted
 activation vectors. Derived statistics and figures are intentionally generated
 by this repository rather than duplicated in the data archive.
+
+## Upstream code and license
+
+Parts of the response-generation, activation-vector extraction, activation
+steering, projection, and LLM-judge pipeline are adapted from the
+[Persona Vectors](https://github.com/safety-research/persona_vectors)
+repository. This repository adds the EMS-specific experimental pipeline,
+YSQ-L3 evaluation workflow, revised statistical analyses, expert-ranking
+analysis, data-release integration, and associated reproducibility tooling.
+
+The code is distributed under the Apache License 2.0. See [LICENSE](LICENSE).
