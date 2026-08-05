@@ -56,17 +56,23 @@ def main():
     parser.add_argument('--model', default=DEFAULT_MODEL)
     parser.add_argument('--vector-template', default=DEFAULT_VECTOR_TEMPLATE)
     parser.add_argument('--output-dir', type=Path, default=Path('outputs/parameter_grid'))
+    parser.add_argument('--layers', nargs='+', type=int, default=LAYERS)
+    parser.add_argument('--coefs', nargs='+', type=float, default=COEFS)
     args = parser.parse_args()
 
     print('Starting deterministic steering grid', flush=True)
     print(f'model={args.model}', flush=True)
-    print(f'temperature=0.0, traits={len(TRAITS)}, coefs={COEFS}, layers={LAYERS}', flush=True)
+    print(
+        f'temperature=0.0, traits={len(TRAITS)}, '
+        f'coefs={args.coefs}, layers={args.layers}',
+        flush=True,
+    )
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
     llm, tokenizer = load_model(args.model)
     print('Model loaded', flush=True)
 
-    total = len(TRAITS) * len(COEFS) * len(LAYERS)
+    total = len(TRAITS) * len(args.coefs) * len(args.layers)
     completed = 0
     started_at = time.time()
 
@@ -78,10 +84,10 @@ def main():
             continue
         vector_dict = torch.load(vector_path, weights_only=False)
         print(f'=== Trait {trait} ===', flush=True)
-        for coef in COEFS:
+        for coef in args.coefs:
             coef_key = str(coef)
             data['scores'].setdefault(coef_key, {})
-            for layer in LAYERS:
+            for layer in args.layers:
                 if is_done(data, coef, layer):
                     completed += 1
                     print(f'[SKIP] {trait} coef={coef} layer={layer}', flush=True)
