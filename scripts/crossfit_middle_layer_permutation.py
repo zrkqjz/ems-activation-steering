@@ -222,10 +222,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Selection-aware leave-one-item-out sign-flip test restricted to middle layers."
     )
-    parser.add_argument("--data-dir", type=Path, default=Path("trend_data"))
-    parser.add_argument("--baseline-path", type=Path, default=Path("logs/baseline_results.json"))
-    parser.add_argument("--output", type=Path, default=Path("logs/crossfit_middle_layer_permutation.csv"))
-    parser.add_argument("--details", type=Path, default=Path("logs/crossfit_middle_layer_selection_counts.json"))
+    parser.add_argument("--data-dir", type=Path, default=Path("data/ysq_data/parameter_grid"))
+    parser.add_argument("--baseline-path", type=Path, default=Path("data/ysq_data/baseline_results.json"))
+    parser.add_argument("--output", type=Path, default=Path("outputs/crossfit_middle_layer_permutation.csv"))
+    parser.add_argument("--details", type=Path, default=Path("outputs/crossfit_middle_layer_selection_counts.json"))
     parser.add_argument("--layers", nargs="+", type=int, default=[15, 20])
     parser.add_argument("--coefs", nargs="+", type=float)
     parser.add_argument("--exact-max-n", type=int, default=20)

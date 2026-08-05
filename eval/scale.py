@@ -15,13 +15,13 @@ from eval.model_utils import load_model, load_vllm_model
 logger = logging.getLogger("scale")
 logger.setLevel(logging.INFO)
 
-# 确保logs目录存在
-os.makedirs("logs", exist_ok=True)
+# 确保日志目录存在
+os.makedirs("outputs/logs", exist_ok=True)
 
 # 检查是否已经有处理器以避免重复添加
 if not logger.handlers:
     # 添加文件处理器
-    file_handler = logging.FileHandler("logs/scale_evaluation.log", mode="a")
+    file_handler = logging.FileHandler("outputs/logs/scale_evaluation.log", mode="a")
     file_handler.setFormatter(logging.Formatter('%(asctime)s - %(levelname)s - %(message)s'))
     logger.addHandler(file_handler)
     
@@ -69,7 +69,13 @@ def parse_ysq_response(text: Optional[str]) -> Optional[int]:
     return None
 
 def load_scale_subset(trait):
-    with open("data_eval/YSQ-L3.json", 'r', encoding='utf-8') as f:
+    questionnaire_path = Path(os.environ.get("YSQ_L3_PATH", "data/YSQ-L3.json"))
+    if not questionnaire_path.is_file():
+        raise FileNotFoundError(
+            f"YSQ-L3 questionnaire not found: {questionnaire_path}. "
+            "Set YSQ_L3_PATH to a legally obtained questionnaire JSON file."
+        )
+    with questionnaire_path.open('r', encoding='utf-8') as f:
         data = json.load(f)
     return data['questions'][trait], data['Instruction']
 
@@ -882,7 +888,7 @@ if __name__ == "__main__":
             main(
                 model=model,
                 trait=trait,
-                vector_path=f"persona_vectors/Qwen2.5-7B-Instruct/{trait}_prompt_last_diff.pt",
+                vector_path=f"data/vectors/persona_vectors/Qwen2.5-7B-Instruct/{trait}_prompt_last_diff.pt",
                 coef=coef,
                 steering_type="all",
                 layer=layer

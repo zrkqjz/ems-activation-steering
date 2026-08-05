@@ -42,15 +42,10 @@ class Config:
         return self._openai_api_key
     
     @property
-    def hf_token(self) -> str:
+    def hf_token(self) -> Optional[str]:
         """Get HuggingFace token from environment variables."""
         if self._hf_token is None:
             self._hf_token = os.environ.get('HF_TOKEN')
-            if not self._hf_token:
-                raise ValueError(
-                    "HF_TOKEN not found in environment variables. "
-                    "Please set it in your .env file or environment."
-                )
         return self._hf_token
     
     @property
@@ -73,7 +68,8 @@ class Config:
         os.environ['OPENAI_API_KEY'] = self.openai_api_key
         
         # Set HuggingFace token in environment
-        os.environ['HF_TOKEN'] = self.hf_token
+        if self.hf_token:
+            os.environ['HF_TOKEN'] = self.hf_token
         
         # Set Weights & Biases project
         os.environ['WANDB_PROJECT'] = self.wandb_project
@@ -82,7 +78,6 @@ class Config:
         """Validate that all required credentials are available."""
         try:
             _ = self.openai_api_key
-            _ = self.hf_token
             return True
         except ValueError as e:
             warnings.warn(f"Credential validation failed: {e}")
@@ -96,4 +91,4 @@ def setup_credentials() -> Config:
     config.setup_environment()
     if not config.validate_credentials():
         raise RuntimeError("Failed to validate required credentials")
-    return config 
+    return config

@@ -1,5 +1,5 @@
 """
-从缓存的trend_data中绘制趋势图
+从缓存的参数网格数据中绘制趋势图
 不需要重新生成数据，直接读取已保存的JSON文件进行绘图
 """
 
@@ -28,7 +28,7 @@ TRAITS = [
 ]
 
 
-def load_trait_data(trait: str, cache_dir: str = "trend_data") -> Optional[Dict]:
+def load_trait_data(trait: str, cache_dir: str = "data/ysq_data/parameter_grid") -> Optional[Dict]:
     """
     从缓存目录加载指定特质的数据
     
@@ -57,7 +57,7 @@ def load_trait_data(trait: str, cache_dir: str = "trend_data") -> Optional[Dict]
 
 def plot_trend_line(
     data: Dict, 
-    output_dir: str = "trend_graphs",
+    output_dir: str = "outputs/figures/parameter_trends",
     show_plots: bool = False
 ) -> None:
     """
@@ -242,8 +242,8 @@ def plot_trend_line(
 
 
 def plot_presentation_figure(
-    cache_dir: str = "trend_data",
-    output_dir: str = "trend_graphs"
+    cache_dir: str = "data/ysq_data/parameter_grid",
+    output_dir: str = "outputs/figures/parameter_trends"
 ) -> None:
     """
     绘制汇报用的四合一趋势图
@@ -337,8 +337,8 @@ def plot_presentation_figure(
 
 
 def main(
-    cache_dir: str = "trend_data",
-    output_dir: str = "trend_graphs",
+    cache_dir: str = "data/ysq_data/parameter_grid",
+    output_dir: str = "outputs/figures/parameter_trends",
     trait_list: Optional[List[str]] = None,
     show_plots: bool = False,
     presentation: bool = False
@@ -347,8 +347,8 @@ def main(
     主函数：从缓存数据绘制趋势图
     
     参数:
-        cache_dir: 缓存数据目录，默认为 "trend_data"
-        output_dir: 输出图表目录，默认为 "trend_graphs"
+        cache_dir: 缓存数据目录，默认为 Zenodo 参数网格目录
+        output_dir: 输出图表目录
         trait_list: 要绘制的特质列表，如果为None则绘制所有特质
         show_plots: 是否显示图表
         presentation: 是否生成汇报用的四合一图
@@ -413,9 +413,7 @@ if __name__ == "__main__":
     # 使用Fire库支持命令行参数
     # 用法示例：
     # python plot_from_cache.py
-    # python plot_from_cache.py --cache_dir=trend_data --output_dir=trend_graphs
-    # python plot_from_cache.py --cache_dir=trend_data_res --output_dir=trend_graphs_res
-    # python plot_from_cache.py --cache_dir=trend_data_coef --output_dir=trend_graphs_coef
+    # python scripts/plot_from_cache.py --cache_dir=data/ysq_data/parameter_grid
     # python plot_from_cache.py --trait_list="['Abandonment','Pessimism']"
     # python plot_from_cache.py --presentation=True
     fire.Fire(main)

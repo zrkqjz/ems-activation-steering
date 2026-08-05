@@ -572,7 +572,7 @@ def main() -> None:
         "--expert-ids",
         help="Optional comma-separated expert IDs corresponding to --input files.",
     )
-    parser.add_argument("--out-dir", type=Path, default=Path("logs/expert_rankings"))
+    parser.add_argument("--out-dir", type=Path, default=Path("outputs/expert_rankings"))
     parser.add_argument("--n-perm", type=int, default=20000)
     parser.add_argument("--n-bootstrap", type=int, default=10000)
     parser.add_argument("--seed", type=int, default=20260707)

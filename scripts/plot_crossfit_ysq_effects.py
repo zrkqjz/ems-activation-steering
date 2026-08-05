@@ -123,16 +123,16 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Plot cross-fitted held-out YSQ-L3 effects for EMS-vector steering."
     )
-    parser.add_argument("--data-dir", type=Path, default=Path("final_paper_data/raw/trend_data"))
-    parser.add_argument("--baseline-path", type=Path, default=Path("final_paper_data/raw/logs/baseline_results.json"))
+    parser.add_argument("--data-dir", type=Path, default=Path("data/ysq_data/parameter_grid"))
+    parser.add_argument("--baseline-path", type=Path, default=Path("data/ysq_data/baseline_results.json"))
     parser.add_argument(
         "--stats-path",
         type=Path,
-        default=Path("logs/crossfit_global_bh_with_problem_ems_updated_middle_allcoef.csv"),
+        default=Path("outputs/crossfit_middle_layer_permutation.csv"),
     )
-    parser.add_argument("--output-pdf", type=Path, default=Path("trend_graphs/crossfit_ysq_effects.pdf"))
-    parser.add_argument("--output-png", type=Path, default=Path("trend_graphs/crossfit_ysq_effects.png"))
-    parser.add_argument("--output-csv", type=Path, default=Path("trend_graphs/crossfit_ysq_effects.csv"))
+    parser.add_argument("--output-pdf", type=Path, default=Path("outputs/figures/crossfit_ysq_effects.pdf"))
+    parser.add_argument("--output-png", type=Path, default=Path("outputs/figures/crossfit_ysq_effects.png"))
+    parser.add_argument("--output-csv", type=Path, default=Path("outputs/figures/crossfit_ysq_effects.csv"))
     parser.add_argument("--layers", nargs="+", type=int, default=[15, 20])
     parser.add_argument("--coefs", nargs="+", type=float, default=[0.5, 1.0, 1.5, 2.0, 2.5])
     parser.add_argument("--n-bootstrap", type=int, default=10000)

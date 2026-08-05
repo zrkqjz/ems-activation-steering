@@ -1,3 +1,6 @@
+import os
+from pathlib import Path
+
 import pandas as pd
 import numpy as np
 from scipy import stats
@@ -6,6 +9,9 @@ import seaborn as sns
 
 
 if __name__ == "__main__":
+    data_dir = Path(os.environ.get("EMS_EXTRACTION_DIR", "data/response_data/extraction"))
+    output_dir = Path(os.environ.get("EMS_PROJECTION_OUTPUT_DIR", "outputs/projection_analysis"))
+    output_dir.mkdir(parents=True, exist_ok=True)
     all_traits = ['Abandonment', 'Approval_Seeking', 'Defectiveness', 'Dependence', 'Emotional_Deprivation', 
                          'Emotional_Inhibition', 'Enmeshment', 'Entitlement', 'Failure_to_Achieve', 
                          'Insufficient_Self-Control', 'Mistrust_or_Abuse', 'Self-Punitiveness', 
@@ -16,8 +22,8 @@ if __name__ == "__main__":
     
     for trait in all_traits:
         # 读取 pos 和 neg 数据
-        pos_path = f"eval_persona_extract/Qwen2.5-7B-Instruct/{trait}_pos_instruct.csv"
-        neg_path = f"eval_persona_extract/Qwen2.5-7B-Instruct/{trait}_neg_instruct.csv"
+        pos_path = data_dir / f"{trait}_pos_instruct.csv"
+        neg_path = data_dir / f"{trait}_neg_instruct.csv"
         
         try:
             df_pos = pd.read_csv(pos_path)
@@ -72,7 +78,7 @@ if __name__ == "__main__":
     df_results_sorted = df_results.sort_values('abs_mean_diff', ascending=False)
     
     # 保存结果
-    output_path = 'comparison_plots/pos_neg_comparison.csv'
+    output_path = output_dir / 'pos_neg_comparison.csv'
     df_results_sorted.to_csv(output_path, index=False)
     print(f"\n结果已保存到 {output_path}")
     
@@ -108,8 +114,8 @@ if __name__ == "__main__":
     ax.tick_params(axis='both', which='major', labelsize=13, direction='in', width=1.2)
     
     plt.tight_layout()
-    plt.savefig('comparison_plots/pos_neg_cohens_d.pdf', dpi=300, bbox_inches='tight', format='pdf')
-    print(f"\n已保存 Cohen's d 可视化到 comparison_plots/pos_neg_cohens_d.pdf")
+    plt.savefig(output_dir / 'pos_neg_cohens_d.pdf', dpi=300, bbox_inches='tight', format='pdf')
+    print(f"\n已保存 Cohen's d 可视化到 {output_dir / 'pos_neg_cohens_d.pdf'}")
     plt.close()
     
     # 可视化2：均值差异条形图
@@ -131,8 +137,8 @@ if __name__ == "__main__":
     ax.tick_params(axis='both', which='major', labelsize=13, direction='in', width=1.2)
     
     plt.tight_layout()
-    plt.savefig('comparison_plots/pos_neg_mean_diff.png', dpi=300, bbox_inches='tight')
-    print(f"已保存均值差异可视化到 comparison_plots/pos_neg_mean_diff.png")
+    plt.savefig(output_dir / 'pos_neg_mean_diff.png', dpi=300, bbox_inches='tight')
+    print(f"已保存均值差异可视化到 {output_dir / 'pos_neg_mean_diff.png'}")
     plt.close()
     
     # 可视化3：每个特质的分布对比（箱线图）
@@ -141,8 +147,8 @@ if __name__ == "__main__":
     
     for idx, trait in enumerate(all_traits):
         try:
-            pos_path = f"eval_persona_extract/Qwen2.5-7B-Instruct/{trait}_pos_instruct.csv"
-            neg_path = f"eval_persona_extract/Qwen2.5-7B-Instruct/{trait}_neg_instruct.csv"
+            pos_path = data_dir / f"{trait}_pos_instruct.csv"
+            neg_path = data_dir / f"{trait}_neg_instruct.csv"
             
             df_pos = pd.read_csv(pos_path)
             df_neg = pd.read_csv(neg_path)
@@ -176,8 +182,8 @@ if __name__ == "__main__":
     
     plt.suptitle('Distribution Comparison: Pos vs Neg Groups for All Traits', fontsize=16, fontweight='bold')
     plt.tight_layout()
-    plt.savefig('comparison_plots/pos_neg_distributions.png', dpi=300, bbox_inches='tight')
-    print(f"已保存分布对比图到 comparison_plots/pos_neg_distributions.png")
+    plt.savefig(output_dir / 'pos_neg_distributions.png', dpi=300, bbox_inches='tight')
+    print(f"已保存分布对比图到 {output_dir / 'pos_neg_distributions.png'}")
     plt.close()
     
     print("\n分析完成！")

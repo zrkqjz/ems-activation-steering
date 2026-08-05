@@ -151,9 +151,9 @@ def plot_aggregate(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Plot aggregate layer-by-coefficient steering effects across EMS.")
-    parser.add_argument("--data-dir", type=Path, default=Path("final_paper_data/raw/trend_data"))
-    parser.add_argument("--baseline-path", type=Path, default=Path("final_paper_data/raw/logs/baseline_results.json"))
-    parser.add_argument("--output-dir", type=Path, default=Path("trend_graphs"))
+    parser.add_argument("--data-dir", type=Path, default=Path("data/ysq_data/parameter_grid"))
+    parser.add_argument("--baseline-path", type=Path, default=Path("data/ysq_data/baseline_results.json"))
+    parser.add_argument("--output-dir", type=Path, default=Path("outputs/figures"))
     parser.add_argument(
         "--max-control-mean",
         type=float,

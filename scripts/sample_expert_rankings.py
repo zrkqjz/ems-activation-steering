@@ -368,8 +368,8 @@ def write_markdown_review(expert_df: pd.DataFrame, key_df: pd.DataFrame, path: P
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Sample same-question high/mid/low response triples for expert ranking.")
-    parser.add_argument("--data-dir", type=Path, default=Path("eval_persona_eval/Qwen2.5-7B-Instruct"))
-    parser.add_argument("--out-dir", type=Path, default=Path("data_eval/expert_ranking_sample"))
+    parser.add_argument("--data-dir", type=Path, default=Path("data/response_data/evaluation"))
+    parser.add_argument("--out-dir", type=Path, default=Path("outputs/expert_ranking_sample"))
     parser.add_argument("--n-questions", type=int, default=3)
     parser.add_argument("--min-coherence", type=float, default=50.0)
     parser.add_argument("--min-candidates", type=int, default=20)

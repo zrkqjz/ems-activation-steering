@@ -42,9 +42,9 @@ def load_scores(data_dir: Path, trait: str, layer: int) -> tuple[list[float], li
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Plot a compact coefficient-wise panel for Fig. 4.")
-    parser.add_argument("--data-dir", type=Path, default=Path("final_paper_data/raw/trend_data"))
-    parser.add_argument("--output-pdf", type=Path, default=Path("trend_graphs/representative_coef_layer15.pdf"))
-    parser.add_argument("--output-png", type=Path, default=Path("trend_graphs/representative_coef_layer15.png"))
+    parser.add_argument("--data-dir", type=Path, default=Path("data/ysq_data/parameter_grid"))
+    parser.add_argument("--output-pdf", type=Path, default=Path("outputs/figures/representative_coef_layer15.pdf"))
+    parser.add_argument("--output-png", type=Path, default=Path("outputs/figures/representative_coef_layer15.png"))
     parser.add_argument("--layer", type=int, default=15)
     parser.add_argument("--traits", nargs="+", default=DEFAULT_TRAITS)
     args = parser.parse_args()

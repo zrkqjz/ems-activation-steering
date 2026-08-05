@@ -749,9 +749,9 @@ def plot_permutation_null(permutation: dict, output_path: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Data-driven structural analyses of EMS vectors.")
-    parser.add_argument("--tar-path", type=Path, default=Path("persona_vector.tar.gz"))
+    parser.add_argument("--tar-path", type=Path, default=Path("data/vectors/persona_vector.tar.gz"))
     parser.add_argument("--layer", type=int, default=15)
-    parser.add_argument("--output-dir", type=Path, default=Path("logs/ems_vector_structure"))
+    parser.add_argument("--output-dir", type=Path, default=Path("outputs/ems_vector_structure"))
     parser.add_argument("--n-permutations", type=int, default=10000)
     parser.add_argument("--random-seed", type=int, default=0)
     args = parser.parse_args()

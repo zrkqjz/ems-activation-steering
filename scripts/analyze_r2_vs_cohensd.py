@@ -1,9 +1,9 @@
 """
 分析每种 trait 的整体回归 R^2 与 Cohen's d 的相关性。
-- 读取 `comparison_plots/overall_regression_layer20.csv` 获取各 trait 的 `r_squared`
-- 读取 `comparison_plots/pos_neg_comparison.csv` 获取各 trait 的 `cohens_d`
+- 读取 `outputs/projection_analysis/overall_regression_layer20.csv` 获取各 trait 的 `r_squared`
+- 读取 `outputs/projection_analysis/pos_neg_comparison.csv` 获取各 trait 的 `cohens_d`
 - 按 trait 合并，绘制散点图（x=Cohen's d, y=R^2），并进行相关性分析（Pearson, Spearman, 线性回归与 R^2）
-- 保存图与报告到 `comparison_plots/`
+- 保存图与报告到 `outputs/projection_analysis/`
 """
 
 import os
@@ -14,9 +14,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 from scipy import stats
 
-OUTPUT_DIR = os.path.join('comparison_plots')
-R2_CSV = os.path.join('comparison_plots', 'overall_regression_layer20.csv')
-COHEN_CSV = os.path.join('comparison_plots', 'pos_neg_comparison.csv')
+OUTPUT_DIR = os.path.join('outputs', 'projection_analysis')
+R2_CSV = os.path.join(OUTPUT_DIR, 'overall_regression_layer20.csv')
+COHEN_CSV = os.path.join(OUTPUT_DIR, 'pos_neg_comparison.csv')
 
 
 def load_data(r2_csv=R2_CSV, d_csv=COHEN_CSV):
@@ -111,7 +111,7 @@ def analyze_and_plot(df, output_dir=OUTPUT_DIR):
     # 在右下角添加统计信息（无边框，黑体字）
     stats_text = f'Pearson r = {pearson_r:.3f} (p = {pearson_p:.4f})\nSpearman ρ = {spearman_r:.3f} (p = {spearman_p:.4f})'
     ax.text(0.75, 0.02, stats_text, transform=ax.transAxes, fontsize=20, 
-            fontweight='bold', fontfamily='Arial', ha='left', va='bottom')
+            fontweight='bold', ha='left', va='bottom')
     
     # 添加图例
     ax.legend(loc='center left', bbox_to_anchor=(1.02, 0.5), fontsize=14, 
@@ -170,8 +170,11 @@ def main(r2_csv=R2_CSV, d_csv=COHEN_CSV, output_dir=OUTPUT_DIR):
 
 
 if __name__ == '__main__':
-    import fire
-    # Usage examples:
-    # python scripts/analyze_r2_vs_cohensd.py
-    # python scripts/analyze_r2_vs_cohensd.py --r2_csv=comparison_plots/overall_regression_layer20.csv --d_csv=comparison_plots/pos_neg_comparison.csv --output_dir=comparison_plots
-    fire.Fire(main)
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Analyze R-squared versus Cohen's d across EMS.")
+    parser.add_argument("--r2-csv", default=R2_CSV)
+    parser.add_argument("--d-csv", default=COHEN_CSV)
+    parser.add_argument("--output-dir", default=OUTPUT_DIR)
+    args = parser.parse_args()
+    main(r2_csv=args.r2_csv, d_csv=args.d_csv, output_dir=args.output_dir)

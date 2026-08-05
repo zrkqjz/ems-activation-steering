@@ -150,11 +150,11 @@ def main() -> None:
     parser.add_argument(
         "--data-dir",
         type=Path,
-        default=Path("eval_persona_eval/Qwen2.5-7B-Instruct"),
+        default=Path("data/response_data/evaluation"),
         help="Directory containing <trait>_<group>_instruct.csv files.",
     )
     parser.add_argument("--group", default="pos", choices=["pos", "mid", "neg"])
-    parser.add_argument("--output", type=Path, default=Path("logs/prompt_brittleness_rm_anova.csv"))
+    parser.add_argument("--output", type=Path, default=Path("outputs/prompt_brittleness_rm_anova.csv"))
     args = parser.parse_args()
 
     results = [analyze_trait(args.data_dir, trait, args.group) for trait in TRAITS]

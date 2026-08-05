@@ -22,6 +22,7 @@ from tqdm import trange
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from eval.model_utils import load_model, load_vllm_model
 import logging
+from pathlib import Path
 from eval.prompts import Prompts
 from config import setup_credentials
 
@@ -135,7 +136,10 @@ def a_or_an(word):
     return "an" if word[0].lower() in "aeiou" else "a"
 
 def load_persona_questions(trait, temperature=1, persona_instruction_type=None, assistant_name=None, judge_model="gpt-4.1-mini-2025-04-14", eval_type="0_100", version="eval"):
-    trait_data = json.load(open(f"data_generation/trait_data_{version}/{trait}.json", "r"))
+    data_root = Path(os.environ.get("EMS_DATA_DIR", "data"))
+    trait_path = data_root / "experimental_materials" / f"trait_data_{version}" / f"{trait}.json"
+    with trait_path.open("r", encoding="utf-8") as handle:
+        trait_data = json.load(handle)
     judge_prompts = {}
     prompt_template = trait_data["eval_prompt"]
     judge_prompts[trait] = prompt_template

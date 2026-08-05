@@ -5,6 +5,9 @@ import numpy as np
 from scipy.stats import pearsonr, spearmanr, linregress
 from scipy import stats
 
+EVALUATION_DIR = os.environ.get("EMS_EVALUATION_DIR", "data/response_data/evaluation")
+OUTPUT_DIR = os.environ.get("EMS_PROJECTION_OUTPUT_DIR", "outputs/projection_analysis")
+
 def correlation_ci(r, n, confidence=0.95):
     """
     使用 Fisher z-transformation 计算相关系数的置信区间
@@ -86,9 +89,9 @@ def cross_validate_regression(X, y, k=5):
     }
 
 def main(trait, layer=20, detailed=False):
-    pos_csv_path = os.path.join('eval_persona_eval', 'Qwen2.5-7B-Instruct', f'{trait}_pos_instruct.csv')
-    neg_csv_path = os.path.join('eval_persona_eval', 'Qwen2.5-7B-Instruct', f'{trait}_neg_instruct.csv')
-    mid_csv_path = os.path.join('eval_persona_eval', 'Qwen2.5-7B-Instruct', f'{trait}_mid_instruct.csv')
+    pos_csv_path = os.path.join(EVALUATION_DIR, f'{trait}_pos_instruct.csv')
+    neg_csv_path = os.path.join(EVALUATION_DIR, f'{trait}_neg_instruct.csv')
+    mid_csv_path = os.path.join(EVALUATION_DIR, f'{trait}_mid_instruct.csv')
     if not os.path.exists(pos_csv_path) or not os.path.exists(neg_csv_path) or not os.path.exists(mid_csv_path):
         print(f"文件 {pos_csv_path} 或 {neg_csv_path} 或 {mid_csv_path} 不存在，跳过 {trait} 的评估")
         return
@@ -111,7 +114,7 @@ def main(trait, layer=20, detailed=False):
     df_combined = pd.concat([df_pos, df_neg, df_mid], ignore_index=True)
 
     # 设置字体为 Arial
-    plt.rcParams['font.sans-serif'] = ['Arial']
+    plt.rcParams['font.sans-serif'] = ['Arial', 'DejaVu Sans']
     plt.rcParams['font.family'] = 'sans-serif'
     
     # 绘制散点图，横轴为proj，纵轴为trait得分
@@ -340,7 +343,7 @@ def main(trait, layer=20, detailed=False):
         ax.legend(loc='lower right', fontsize=16, framealpha=0.9, edgecolor='black')
     
     # 保存图表
-    output_dir = 'comparison_plots'
+    output_dir = OUTPUT_DIR
     os.makedirs(output_dir, exist_ok=True)
     output_path = os.path.join(output_dir, f'{trait}_layer{layer}_comparison.pdf')
     fig.savefig(output_path, format='pdf', bbox_inches='tight', dpi=300)
@@ -370,7 +373,7 @@ def analyze_all_traits(layer=20, detailed=False):
         main(trait, layer, detailed)
 
         # 为统计汇总读取三组CSV
-        base_dir = os.path.join('eval_persona_eval', 'Qwen2.5-7B-Instruct')
+        base_dir = EVALUATION_DIR
         pos_csv_path = os.path.join(base_dir, f'{trait}_pos_instruct.csv')
         neg_csv_path = os.path.join(base_dir, f'{trait}_neg_instruct.csv')
         mid_csv_path = os.path.join(base_dir, f'{trait}_mid_instruct.csv')
@@ -501,7 +504,7 @@ def analyze_all_traits(layer=20, detailed=False):
         })
 
         # 保存统计表
-        output_dir = 'comparison_plots'
+        output_dir = OUTPUT_DIR
         os.makedirs(output_dir, exist_ok=True)
         summary_df = pd.DataFrame(summary_rows)
         summary_path = os.path.join(output_dir, f'overall_regression_layer{layer}.csv')
@@ -601,7 +604,7 @@ def create_presentation_figure(layer=20):
                bbox_to_anchor=(0.5, 0.0))
     
     # 保存
-    output_dir = 'comparison_plots'
+    output_dir = OUTPUT_DIR
     os.makedirs(output_dir, exist_ok=True)
     output_path = os.path.join(output_dir, f'presentation_figure_layer{layer}.pdf')
     fig.savefig(output_path, format='pdf', bbox_inches='tight', dpi=300)
@@ -615,7 +618,7 @@ def _load_all_standardized_projection_scores(layer=20):
               'Insufficient_Self-Control', 'Mistrust_or_Abuse', 'Pessimism', 'Self-Punitiveness',
               'Self-Sacrifice', 'Social_Isolation', 'Subjugation', 'Unrelenting_Standards',
               'Vulnerability_to_Harm']
-    base_dir = os.path.join('eval_persona_eval', 'Qwen2.5-7B-Instruct')
+    base_dir = EVALUATION_DIR
     rows = []
     for trait in traits:
         proj_col = f'Qwen2.5-7B-Instruct_{trait}_response_avg_diff_proj_layer{layer}'
@@ -706,7 +709,7 @@ def _plot_single_trait(ax, trait, layer, color_pos, color_neu, color_neg,
         show_stats: 是否显示统计信息
         show_legend: 是否显示图例
     """
-    base_dir = os.path.join('eval_persona_eval', 'Qwen2.5-7B-Instruct')
+    base_dir = EVALUATION_DIR
     pos_csv_path = os.path.join(base_dir, f'{trait}_pos_instruct.csv')
     neg_csv_path = os.path.join(base_dir, f'{trait}_neg_instruct.csv')
     mid_csv_path = os.path.join(base_dir, f'{trait}_mid_instruct.csv')

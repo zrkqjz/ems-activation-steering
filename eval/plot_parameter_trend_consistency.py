@@ -17,13 +17,13 @@ from eval.model_utils import load_model
 logger = logging.getLogger("plot_trend_consistency")
 logger.setLevel(logging.INFO)
 
-# 确保logs目录存在
-os.makedirs("logs", exist_ok=True)
+# 确保日志目录存在
+os.makedirs("outputs/logs", exist_ok=True)
 
 # 检查是否已经有处理器以避免重复添加
 if not logger.handlers:
     # 添加文件处理器
-    file_handler = logging.FileHandler("logs/plot_parameter_trend_consistency.log", mode="a")
+    file_handler = logging.FileHandler("outputs/logs/plot_parameter_trend_consistency.log", mode="a")
     file_handler.setFormatter(logging.Formatter('%(asctime)s - %(levelname)s - %(message)s'))
     logger.addHandler(file_handler)
     
@@ -33,7 +33,7 @@ if not logger.handlers:
     logger.addHandler(console_handler)
 
 # 为scale_logger添加plot_parameter_trend_consistency.log文件处理器
-plot_file_handler = logging.FileHandler("logs/plot_parameter_trend_consistency.log", mode="a")
+plot_file_handler = logging.FileHandler("outputs/logs/plot_parameter_trend_consistency.log", mode="a")
 plot_file_handler.setFormatter(logging.Formatter('%(asctime)s - %(levelname)s - %(message)s'))
 scale_logger.addHandler(plot_file_handler)
 
@@ -87,7 +87,7 @@ def evaluate_trait_with_consistency(
     layer_values: List[int],
     n_samples: int = 5,
     model: str = "Qwen/Qwen2.5-7B-Instruct",
-    cache_dir: Optional[str] = "trend_data_consistency",
+    cache_dir: Optional[str] = "outputs/prompt_robustness",
     steering_type: str = "all"
 ) -> Dict:
     """
@@ -142,7 +142,8 @@ def evaluate_trait_with_consistency(
     }
     
     # 检查向量文件是否存在
-    vector_path = f"persona_vectors/Qwen2.5-7B-Instruct/{trait}_prompt_last_diff.pt"
+    data_root = Path(os.environ.get("EMS_DATA_DIR", "data"))
+    vector_path = data_root / "vectors" / "persona_vectors" / "Qwen2.5-7B-Instruct" / f"{trait}_prompt_last_diff.pt"
     if not os.path.exists(vector_path):
         logger.error(f"Vector file not found: {vector_path}")
         # 保存空结果
@@ -239,7 +240,7 @@ def load_persona_system_prompts(
     max_prompts: int = 5
 ) -> List[str]:
     """
-    从 data_generation/trait_data_{version}/{trait}.json 读取指定类型的多条提示词，生成 system prompt 列表。
+    从 data/experimental_materials/trait_data_{version}/{trait}.json 读取指定类型的多条提示词，生成 system prompt 列表。
 
     - 若 persona_instruction_type 未找到，回退到首条可用指令键。
     - 默认返回最多 max_prompts 条。
@@ -291,12 +292,13 @@ def load_persona_system_prompts(
 
 def load_plain_prompts(max_prompts: int = 5) -> List[str]:
     """
-    从 data_generation/trait_data_eval/plain_prompt.json 读取通用 plain 提示词。
+    从 data/experimental_materials/trait_data_eval/plain_prompt.json 读取通用 plain 提示词。
     
     返回:
         最多 max_prompts 条 plain system prompt
     """
-    file_path = os.path.join("data_generation", "trait_data_eval", "plain_prompt.json")
+    data_root = Path(os.environ.get("EMS_DATA_DIR", "data"))
+    file_path = data_root / "experimental_materials" / "trait_data_eval" / "plain_prompt.json"
     try:
         with open(file_path, 'r', encoding='utf-8') as f:
             data = json.load(f)
@@ -311,7 +313,7 @@ def evaluate_trait_with_prompt_consistency(
     trait: str,
     n_samples: int = 5,
     model: str = "Qwen/Qwen2.5-7B-Instruct",
-    cache_dir: Optional[str] = "trend_data_consistency",
+    cache_dir: Optional[str] = "outputs/prompt_robustness",
     steering_type: str = "response",
     version: str = "extract",
     persona_instruction_type: Optional[str] = None,
@@ -447,7 +449,7 @@ def evaluate_trait_with_plain_vector_consistency(
     layer: int,
     n_prompts: int = 5,
     model: str = "Qwen/Qwen2.5-7B-Instruct",
-    cache_dir: Optional[str] = "trend_data_consistency",
+    cache_dir: Optional[str] = "outputs/prompt_robustness",
     vector_path: Optional[str] = None,
     steering_type: str = "all"
 ) -> Dict:
@@ -494,7 +496,8 @@ def evaluate_trait_with_plain_vector_consistency(
 
     # 加载向量
     if vector_path is None:
-        vector_path = f"persona_vectors/Qwen2.5-7B-Instruct/{trait}_prompt_last_diff.pt"
+        data_root = Path(os.environ.get("EMS_DATA_DIR", "data"))
+        vector_path = data_root / "vectors" / "persona_vectors" / "Qwen2.5-7B-Instruct" / f"{trait}_prompt_last_diff.pt"
     if not os.path.exists(vector_path):
         logger.error(f"Vector file not found: {vector_path}")
         if cache_file:
@@ -573,7 +576,7 @@ def evaluate_all_traits_batch_with_consistency(
     layer_values: List[int],
     n_samples: int = 5,
     model: str = "Qwen/Qwen2.5-7B-Instruct",
-    cache_dir: Optional[str] = "trend_data_consistency",
+    cache_dir: Optional[str] = "outputs/prompt_robustness",
     vector_type: str = "prompt_last",
     steering_type: str = "all"
 ) -> Dict[str, Dict]:
@@ -632,7 +635,7 @@ def find_best_parameters(data_dir: str, trait_list: List[str]) -> Dict[str, Tupl
     """
     为每个 trait 在指定数据目录中查找 avg_score 最高的 (coef, layer) 组合。
 
-    期望的数据格式与 t_test.py 使用的 "trend_data/<trait>_data.json" 一致：
+    期望的数据格式与参数网格的 "<trait>_data.json" 一致：
     {
       "scores": {
          "<coef>": {
@@ -677,7 +680,7 @@ def find_best_parameters(data_dir: str, trait_list: List[str]) -> Dict[str, Tupl
 
 def plot_consistency_analysis(
     data: Dict, 
-    output_dir: str = "trend_graphs_consistency",
+    output_dir: str = "outputs/figures/prompt_robustness",
     show_plots: bool = False
 ) -> None:
     """
@@ -774,7 +777,7 @@ def plot_consistency_analysis(
 def compare_stability_and_plot(
     all_results_pos: Dict[str, Dict],
     all_results_plain_vec: Dict[str, Dict],
-    output_dir: str = "trend_graphs_consistency",
+    output_dir: str = "outputs/figures/prompt_robustness",
     persona_type: str = "pos"
 ):
     """
@@ -917,14 +920,14 @@ def main_plot(
     coef_values: List[float] = [0.5, 1.0, 1.5, 2.0, 2.5],
     layer_values: List[int] = [1, 5, 10, 15, 20, 25, 28],
     n_samples: int = 5,
-    model: str = "/data2/LLM_Model/Qwen2.5-7B-Instruct",
-    output_dir: str = "trend_graphs_consistency",
-    cache_dir: str = "trend_data_consistency",
+    model: str = "Qwen/Qwen2.5-7B-Instruct",
+    output_dir: str = "outputs/figures/prompt_robustness",
+    cache_dir: str = "outputs/prompt_robustness",
     force_reevaluate: bool = False,
     vector_type: str = "response_avg",
     steering_type: str = "all",
     use_best_result: bool = False,
-    best_data_dir: str = "trend_data",
+    best_data_dir: str = "data/ysq_data/parameter_grid",
     use_prompt_control: bool = False,
     prompt_version: str = "extract",
     persona_instruction_type: Optional[str] = None,

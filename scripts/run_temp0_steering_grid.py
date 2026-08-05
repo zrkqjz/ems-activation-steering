@@ -1,3 +1,4 @@
+import argparse
 import json
 import os
 import time
@@ -17,13 +18,15 @@ TRAITS = [
 ]
 COEFS = [0.5, 1.0, 1.5, 2.0, 2.5]
 LAYERS = [1, 5, 10, 15, 20, 25, 28]
-MODEL = '/data2/LLM_Model/Qwen2.5-7B-Instruct'
-VECTOR_TEMPLATE = 'persona_vectors/Qwen2.5-7B-Instruct/{trait}_response_avg_diff.pt'
-OUT_DIR = Path('trend_data_temp0')
+DEFAULT_MODEL = 'Qwen/Qwen2.5-7B-Instruct'
+DEFAULT_VECTOR_TEMPLATE = (
+    'data/vectors/persona_vectors/Qwen2.5-7B-Instruct/'
+    '{trait}_response_avg_diff.pt'
+)
 
 
-def load_trait_cache(trait):
-    path = OUT_DIR / f'{trait}_data.json'
+def load_trait_cache(trait, output_dir):
+    path = output_dir / f'{trait}_data.json'
     if path.exists():
         with path.open('r', encoding='utf-8') as f:
             data = json.load(f)
@@ -33,9 +36,9 @@ def load_trait_cache(trait):
     return {'trait': trait, 'scores': {}}
 
 
-def save_trait_cache(trait, data):
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    path = OUT_DIR / f'{trait}_data.json'
+def save_trait_cache(trait, data, output_dir):
+    output_dir.mkdir(parents=True, exist_ok=True)
+    path = output_dir / f'{trait}_data.json'
     tmp = path.with_suffix('.json.tmp')
     with tmp.open('w', encoding='utf-8') as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
@@ -47,12 +50,20 @@ def is_done(data, coef, layer):
 
 
 def main():
-    print('Starting deterministic steering grid', flush=True)
-    print(f'model={MODEL}', flush=True)
-    print(f'temperature=0.0, traits={len(TRAITS)}, coefs={COEFS}, layers={LAYERS}', flush=True)
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    parser = argparse.ArgumentParser(
+        description='Run the deterministic YSQ-L3 layer-by-coefficient grid.'
+    )
+    parser.add_argument('--model', default=DEFAULT_MODEL)
+    parser.add_argument('--vector-template', default=DEFAULT_VECTOR_TEMPLATE)
+    parser.add_argument('--output-dir', type=Path, default=Path('outputs/parameter_grid'))
+    args = parser.parse_args()
 
-    llm, tokenizer = load_model(MODEL)
+    print('Starting deterministic steering grid', flush=True)
+    print(f'model={args.model}', flush=True)
+    print(f'temperature=0.0, traits={len(TRAITS)}, coefs={COEFS}, layers={LAYERS}', flush=True)
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+
+    llm, tokenizer = load_model(args.model)
     print('Model loaded', flush=True)
 
     total = len(TRAITS) * len(COEFS) * len(LAYERS)
@@ -60,8 +71,8 @@ def main():
     started_at = time.time()
 
     for trait in TRAITS:
-        data = load_trait_cache(trait)
-        vector_path = VECTOR_TEMPLATE.format(trait=trait)
+        data = load_trait_cache(trait, args.output_dir)
+        vector_path = args.vector_template.format(trait=trait)
         if not os.path.exists(vector_path):
             print(f'[ERROR] Missing vector for {trait}: {vector_path}', flush=True)
             continue
@@ -96,7 +107,7 @@ def main():
                     print(f'[ERROR] {trait} coef={coef} layer={layer}: {exc}', flush=True)
                     result = None
                 data['scores'][coef_key][str(layer)] = result
-                save_trait_cache(trait, data)
+                save_trait_cache(trait, data, args.output_dir)
                 completed += 1
                 elapsed = time.time() - started_at
                 print(f'[DONE] {completed}/{total} elapsed={elapsed:.1f}s', flush=True)

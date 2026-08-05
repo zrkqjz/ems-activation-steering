@@ -49,22 +49,22 @@ def load_scores(data_dir: Path, trait: str, layer: int) -> list[float]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Plot coefficient-wise trends for all EMS.")
-    parser.add_argument("--data-dir", type=Path, default=Path("final_paper_data/raw/trend_data"))
+    parser.add_argument("--data-dir", type=Path, default=Path("data/ysq_data/parameter_grid"))
     parser.add_argument(
         "--baseline-path",
         type=Path,
-        default=Path("final_paper_data/raw/logs/baseline_results.json"),
+        default=Path("data/ysq_data/baseline_results.json"),
     )
     parser.add_argument("--layer", type=int, default=15)
     parser.add_argument(
         "--output-pdf",
         type=Path,
-        default=Path("trend_graphs/all_18_layer15_coef_trends.pdf"),
+        default=Path("outputs/figures/all_18_layer15_coef_trends.pdf"),
     )
     parser.add_argument(
         "--output-png",
         type=Path,
-        default=Path("trend_graphs/all_18_layer15_coef_trends.png"),
+        default=Path("outputs/figures/all_18_layer15_coef_trends.png"),
     )
     args = parser.parse_args()
 

@@ -237,13 +237,13 @@ def plot_centered_band(prompt_devs: List[float], vector_devs: List[float], coef:
 
 def main():
     parser = argparse.ArgumentParser(description="Plot centered deviation band: Prompt vs Vector")
-    parser.add_argument("--data_dir", default="final_paper_data/raw/trend_data_consistency", help="Directory with cached JSON results")
+    parser.add_argument("--data_dir", default="data/ysq_data/prompt_robustness", help="Directory with cached JSON results")
     parser.add_argument("--coef", type=float, default=2.0, help="Vector coefficient")
     parser.add_argument("--layer", type=int, default=15, help="Vector layer")
     parser.add_argument("--prompt_type", default="mid", choices=["mid", "pos", "neg"], help="Prompt group to compare against vectors")
-    parser.add_argument("--output", default="trend_graphs_consistency/centered_band_prompt_vs_vector.png", help="Output PNG path")
-    parser.add_argument("--sd_output", default="trend_graphs_consistency/sd_dumbbell_prompt_vs_vector.png", help="Output PNG path for SD dumbbell plot")
-    parser.add_argument("--sd_slope_output", default="trend_graphs_consistency/sd_slopegraph_prompt_vs_vector.png", help="Output PNG path for SD slopegraph")
+    parser.add_argument("--output", default="outputs/figures/centered_band_prompt_vs_vector.png", help="Output PNG path")
+    parser.add_argument("--sd_output", default="outputs/figures/sd_dumbbell_prompt_vs_vector.png", help="Output PNG path for SD dumbbell plot")
+    parser.add_argument("--sd_slope_output", default="outputs/figures/sd_slopegraph_prompt_vs_vector.png", help="Output PNG path for SD slopegraph")
     args = parser.parse_args()
 
     prompt_devs, vector_devs, trait_means = build_dataset(args.data_dir, args.coef, args.layer, args.prompt_type)
